@@ -5,7 +5,11 @@ Private mod pack for playing Elden Ring with Seamless Coop. Each playstyle is ti
 | Playstyle | Weapon | Status |
 |---|---|---|
 | Malenia | Hand of Malenia | Done (friend's original mod) |
-| Black Knife Assassin | Black Knife dagger | Planned, see [docs/black-knife-plan.md](docs/black-knife-plan.md) |
+| Black Knife Assassin | Black Knife dagger | In progress: invisibility built, not yet tested. See [docs/black-knife-plan.md](docs/black-knife-plan.md) |
+
+**Blocked (2026-12-21): the game currently ignores every param change in this mod.** The committed `mod/regulation.bin` is from game version 1.17.1, and the game (1.17.3) prefers the newer params stored in each save. Upgrading it in Smithbox 3.0 made the save fail to load ("game data is corrupted"). See "Current status" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
+
+Planned: Merchant Kalé at the Church of Elleh sells both weapons for 1 rune each, with unlimited stock, so every player can pick a playstyle from the start (ShopLineupParam rows `100508` Black Knife and `100509` Hand of Malenia). It isn't in the committed `regulation.bin` yet.
 
 ## Layout
 
@@ -54,6 +58,12 @@ Still to do on this PC:
 2. ~~Create the Smithbox project~~ Done: project folder = this repo's `mod`, data folder = the game folder above.
 3. ~~Launch with the mod pack shortcut~~ Done 2026-12-21: Mod Engine 2 starts the game, Seamless Coop loads (Effigy of Malenia in the inventory), and the save loads.
 4. Check the Malenia moveset in game once someone has the Hand of Malenia.
+
+## After every game update
+
+The game saves a copy of its own params in each save file and uses whichever is newer: that copy or the mod's `regulation.bin`. So after a game patch, the mod's params are silently ignored, with no error, until they are upgraded. Signs of it: the Kalé shop items are missing and the weapon effects don't work.
+
+Fix it in Smithbox: open the Param Editor, open **View → Tool Window** (or follow the red "older than the current version" message), choose **Data: Param Upgrader** in the dropdown, click **Check for Conflicts**, then **Apply Upgrade**. It keeps every field we changed and takes the patch's values for the rest. **Warning:** on 2026-12-21 the file Smithbox 3.0 saved after this upgrade (1.17.1.1000 → 1.17.3.0034) made saves fail to load with "game data is corrupted", so it isn't committed. Test that a save loads before committing an upgraded `regulation.bin`.
 
 ## Rules
 
