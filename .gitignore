@@ -13,3 +13,9 @@ _DSAS_CACHE/
 .smithbox/
 *.prev
 *.bak
+*.dsasbak
+
+# DS Anim Studio per-PC files (local paths, window layout, 50+ MB working copy)
+_DSAS_PROJECT.json
+_DSAS_WORKSPACE.json
+*.dsaproj
