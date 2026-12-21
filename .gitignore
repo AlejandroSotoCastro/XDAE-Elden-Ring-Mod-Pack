@@ -1,0 +1,15 @@
+# Programs: install these on each PC, don't commit them
+modengine2/
+modengine2_launcher.exe
+SeamlessCoop/
+*.exe
+*.dll
+
+# May contain the co-op session password
+ersc_settings.ini
+
+# Tool caches and backups
+_DSAS_CACHE/
+.smithbox/
+*.prev
+*.bak
