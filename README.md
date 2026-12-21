@@ -52,7 +52,8 @@ Still to do on this PC:
 
 1. ~~Point DS Anim Studio at the game folder~~ Done: game folder above, Mod Engine folder = this repo's `mod`, "Load UXM unpacked game files" off.
 2. ~~Create the Smithbox project~~ Done: project folder = this repo's `mod`, data folder = the game folder above.
-3. Launch with the mod pack shortcut and check that Seamless Coop and the mods load.
+3. ~~Launch with the mod pack shortcut~~ Done 2026-12-21: Mod Engine 2 starts the game, Seamless Coop loads (Effigy of Malenia in the inventory), and the save loads.
+4. Check the Malenia moveset in game once someone has the Hand of Malenia.
 
 ## Rules
 
