@@ -5,7 +5,7 @@ Private mod pack for playing Elden Ring with Seamless Coop. Each playstyle is ti
 | Playstyle | Weapon | Status |
 |---|---|---|
 | Malenia | Hand of Malenia | Done (friend's original mod) |
-| Black Knife Assassin | Black Knife dagger | Planned: invisibility, Blade of Death, assassin dodges |
+| Black Knife Assassin | Black Knife dagger | Planned, see [docs/black-knife-plan.md](docs/black-knife-plan.md) |
 
 ## Layout
 
