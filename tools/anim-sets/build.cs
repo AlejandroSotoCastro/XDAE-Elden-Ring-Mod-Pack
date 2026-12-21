@@ -1,5 +1,6 @@
 using System; using System.Linq; using SoulsFormats; using System.IO; using System.Collections.Generic;
 class P {
+ static Dictionary<int,int> Extra = new Dictionary<int,int>{{27110,27100},{27130,27120},{27131,27121},{27132,27122},{27133,27123}};
  static bool Want(int id) { return id == 0 || (id >= 20000 && id < 21000) || (id >= 27000 && id < 28000); }
  static bool HasRef(byte[] b) { for (int i = 0; i + 4 <= b.Length; i++) if (b[i]==(byte)'T'&&b[i+1]==(byte)'C'&&b[i+2]==(byte)'R'&&b[i+3]==(byte)'F') return true; return false; }
  static void Main(string[] a) {
@@ -30,6 +31,25 @@ class P {
         Console.WriteLine("  hkxsrc " + pair.Item1 + " " + an.ID + ": " + before + " -> " + st.ImportHKXSourceAnimID + " imports=" + st.ImportsHKX); } }
     var missing = pair.Item3.Keys.Where(k => !keep.Any(x => x.ID == k)).ToArray();
     if (missing.Length > 0) Console.WriteLine("hkx without TAE entry in " + pair.Item1 + ": " + string.Join(",", missing.Select(x=>x.ToString()).ToArray()));
+    if (pair.Item2 == set1) {
+      // rolls the original author didn't replace: medium front and the over-weight rolls reuse Malenia's light/heavy ones
+      foreach (var kv in Extra.OrderBy(k => k.Key)) { if (keep.Any(x => x.ID == kv.Key)) continue;
+        var m = TAE.Read(fr.Files.First(x => x.Name.EndsWith("\\a00.tae")).Bytes).Animations.First(x => x.ID == kv.Value);
+        var srcImp = m.MiniHeader as TAE.Animation.AnimMiniHeader.ImportOtherAnim; int target = srcImp != null ? srcImp.ImportFromAnimID % 1000000 : kv.Value;
+        var imp0 = TAE.Read(fr.Files.First(x => x.Name.EndsWith("\\a10.tae")).Bytes).Animations.First(x => x.ID == 27000).MiniHeader as TAE.Animation.AnimMiniHeader.ImportOtherAnim;
+        imp0.ImportFromAnimID = set1 * 1000000 + target; m.MiniHeader = imp0; m.ID = kv.Key; keep.Add(m);
+        Console.WriteLine("  a04 roll " + kv.Key + " (like " + kv.Value + ") imports " + imp0.ImportFromAnimID); }
+      keep = keep.OrderBy(x => x.ID).ToList();
+    }
+    if (pair.Item2 == set2) {
+      // two-handed rolls: borrow the one-handed roll entries (events included) and import their animation from a04
+      foreach (int rid in h0.Keys.Concat(Extra.Keys).Where(k => k >= 27100 && k < 27200 && !keep.Any(x => x.ID == k)).Distinct().OrderBy(k => k)) {
+        var one = TAE.Read(fr.Files.First(x => x.Name.EndsWith("\\a00.tae")).Bytes).Animations.First(x => x.ID == (Extra.ContainsKey(rid) ? Extra[rid] : rid)); one.ID = rid;
+        var imp = TAE.Read(fr.Files.First(x => x.Name.EndsWith("\\a10.tae")).Bytes).Animations.First(x => x.ID == 27000).MiniHeader as TAE.Animation.AnimMiniHeader.ImportOtherAnim;
+        var oneImp = one.MiniHeader as TAE.Animation.AnimMiniHeader.ImportOtherAnim; int target = oneImp != null ? oneImp.ImportFromAnimID % 1000000 : (Extra.ContainsKey(rid) ? Extra[rid] : rid); imp.ImportFromAnimID = set1 * 1000000 + target; one.MiniHeader = imp; keep.Add(one);
+        Console.WriteLine("  a17 roll " + rid + " imports " + imp.ImportFromAnimID); }
+      keep = keep.OrderBy(x => x.ID).ToList();
+    }
     src.Animations = keep; src.ID = 2000 + pair.Item2;
     var bytes = src.Write();
     var chk = TAE.Read(bytes); Console.WriteLine("a" + pair.Item2.ToString("D2") + ".tae anims=" + chk.Animations.Count + " id=" + chk.ID + " ids=" + string.Join(",", chk.Animations.Select(x=>x.ID.ToString()).ToArray()));
