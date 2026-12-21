@@ -10,7 +10,7 @@ Private mod pack for playing Elden Ring with Seamless Coop. Each playstyle is ti
 ## Layout
 
 - `mod/`: the files Mod Engine 2 loads into the game.
-  - `regulation.bin`: params, edited in Smithbox (`mod/project.json` is the Smithbox project).
+  - `regulation.bin`: params, edited in Smithbox 3. Each PC creates its own Smithbox project on `mod/`; Smithbox keeps it in `mod/.smithbox/`, which isn't committed. `mod/project.json` is the original author's project from an older Smithbox and isn't used.
   - `chr/c0000*.anibnd.dcx`, `c0000.behbnd.dcx`: player animations and behavior, edited in DS Anim Studio 5. Its project files (`_DSAS_PROJECT.json`, `_DSAS_WORKSPACE.json`, `*.dsaproj`) hold each PC's own paths and aren't committed.
   - `msg/engus/`: item and menu text.
 - `merging-files/`: unpacked animation sources (TAE, HKX) and `EquipParamWeapon.CSV`, used to build the files in `mod/chr/`.
@@ -51,7 +51,7 @@ Desktop shortcuts:
 Still to do on this PC:
 
 1. ~~Point DS Anim Studio at the game folder~~ Done: game folder above, Mod Engine folder = this repo's `mod`, "Load UXM unpacked game files" off.
-2. Finish the Smithbox project: game folder above, project folder = this repo's `mod`.
+2. ~~Create the Smithbox project~~ Done: project folder = this repo's `mod`, data folder = the game folder above.
 3. Launch with the mod pack shortcut and check that Seamless Coop and the mods load.
 
 ## Rules
