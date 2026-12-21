@@ -5,13 +5,13 @@ Private mod pack for playing Elden Ring with Seamless Coop. Each playstyle is ti
 | Playstyle | Weapon | Status |
 |---|---|---|
 | Malenia | Hand of Malenia | Done (friend's original mod) |
-| Black Knife Assassin | Black Knife dagger | In progress: invisibility works in game; Blade of Death buffed, not yet tested. See [docs/black-knife-plan.md](docs/black-knife-plan.md) |
+| Black Knife Assassin | Black Knife dagger | In progress: invisibility works in game; Blade of Death buffed and its max-HP cut works in game. See [docs/black-knife-plan.md](docs/black-knife-plan.md) |
 
 **Param loading fixed (2026-12-21).** `mod/regulation.bin` is now upgraded to game 1.17.3, with row names stripped and its version set to 1.17.3.0035, and the game applies its params. See "After every game update" and "Current status" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
 
 Merchant Kalé at the Church of Elleh sells both weapons for 1 rune each, one per save, so every player can pick a playstyle from the start (ShopLineupParam rows `100508` Black Knife and `100509` Hand of Malenia). Works in game since 2026-12-21. A merchant hides any item whose price is below the item's sell value, so both weapons' `sellValue` is set to 1 (selling one back gets you 1 rune). Each row also has a stock flag (`150080`, `150090`) and quantity 1, like every weapon merchants sell. Untested whether those two are needed.
 
-Known issue: with this mod, daggers and other weapon types stand, walk and roll like Malenia, not only the Hand of Malenia. The cause isn't found yet. The shared idle and roll animations (`a000`, `a010`) are identical in both packages the original author sent, and removing our behavior file (`c0000.behbnd.dcx`) didn't change it. See "Animation versions" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
+Partly fixed 2026-12-21: daggers, katanas and other weapons used to stand, walk, run and roll like Malenia. The original package replaced the game's shared animation files (`c0000_a00_hi`, `c0000_a00_lo`, `c0000_a1x`) and the shared timing data (`a00.tae`, `a10.tae` in `c0000.anibnd`). Those are removed or replaced with the unedited versions, so every weapon uses the game's own. Malenia's moveset is in its own set (`a80`), which is unchanged, and still works on the Hand of Malenia. Her idle, run and rolls are now the normal ones; still open: giving those back to the Hand only. Her set `a80` holds only attack animations (IDs 30000 and up), so in every version received her idle and rolls reached the Hand only through the shared files, which gave them to every weapon too.
 
 ## Layout
 
@@ -21,7 +21,7 @@ Known issue: with this mod, daggers and other weapon types stand, walk and roll 
   - `msg/engus/`: item and menu text.
 - `merging-files/`: unpacked animation sources (TAE, HKX) and `EquipParamWeapon.CSV`, used to build the files in `mod/chr/`.
 - `launcher/`: Mod Engine 2 config and launch script.
-- `extras/c0000.anibnd.dcx`: a loose copy from the original package that differs from `mod/chr/`. Kept until we know whether it's needed.
+- `extras/c0000.anibnd.dcx`: from the original package. Identical to the current `mod/chr/c0000.anibnd.dcx` (it was the copy with the unedited `a00.tae`/`a10.tae`).
 
 `regulation.bin`, the `c0000` animation files and the `msg` files each exist once per mod, so every playstyle goes into these same files instead of a separate mod.
 

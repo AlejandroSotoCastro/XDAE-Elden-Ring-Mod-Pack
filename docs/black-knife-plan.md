@@ -10,7 +10,7 @@ Everything is added to the existing files in `mod/` (see README): `regulation.bi
 1. **Invisibility:** a SpEffect that stays on while the dagger is equipped (the weapon's resident SpEffect in EquipParamWeapon). Use Unseen Form or Assassin's Approach as the reference.
    - *Done, works in game (2026-12-21).* New SpEffect `1010100` "[XDAE] Black Knife - Unseen (resident)" is a copy of Unseen Form (`1467000`): see-through look (vfx `1467000`, stateInfo 8) and enemies spot you at 40% of the normal sight range. It also has silent footsteps from Assassin's Approach (`hearingSearchEnemyRate` 0). Its duration is -1 and the life-extend flags are off, so it lasts exactly as long as the dagger is equipped. The Black Knife (EquipParamWeapon `1010000`) has `residentSpEffectId` = `1010100`. Fall damage is unchanged.
 2. **Blade of Death:** the dagger's existing skill. Tune damage, the max-HP reduction and the FP cost.
-   - *Built 2026-12-21, not yet tested in game.* FP cost 25 → 20 (SwordArtsParam `1036`). Projectile (Bullet `2580`, AtkParam_Pc `300101900`): flat dark damage 180 → 250. Melee slash (AtkParam_Pc `300101905`): damage correction 140% → 170% on every damage type. Max-HP cut 10% → 15% for 45 s: new SpEffect `1010110` "[XDAE] Black Knife - Blade of Death max HP cut" (a copy of `6865`), set as the bullet's `spEffectId1`. The original `6865` is left alone. All other rows changed here are used only by the Black Knife.
+   - *Built 2026-12-21. Tested in game the same day: the max-HP cut works (Alec saw about 10% taken off the top; the change aims at 15%, not yet measured exactly).* FP cost 25 → 20 (SwordArtsParam `1036`). Projectile (Bullet `2580`, AtkParam_Pc `300101900`): flat dark damage 180 → 250. Melee slash (AtkParam_Pc `300101905`): damage correction 140% → 170% on every damage type. Max-HP cut 10% → 15% for 45 s: new SpEffect `1010110` "[XDAE] Black Knife - Blade of Death max HP cut" (a copy of `6865`), set as the bullet's `spEffectId1`. The original `6865` is left alone. All other rows changed here are used only by the Black Knife.
 3. **Assassin dodges:** (a Nexus mod with this moveset, eldenring/mods/4828, was removed by its author, so it can't be used as a reference) move the Black Knife Assassin enemy's dodge and teleport animations onto the player, the same way the Malenia animations were (see `merging-files/` and `mod/chr/_DSAS_PROJECT.json`), and gate them to the dagger. This is the hardest part.
 
 ## First steps on the gaming PC
@@ -34,7 +34,7 @@ Kalé's shop (fixed 2026-12-21): the two weapon rows didn't show because a merch
 
 Still open:
 - Row names were stripped from every param except our `[XDAE]` rows. To get names back for editing, use Tools → Row Names → Import, then strip them again before saving.
-- Test Blade of Death in game.
+- Check whether the Blade of Death max-HP cut is 15% (as set) or still 10%.
 - Feature 3: the enemy is character `c2100` (ChrModelParam 2100). Its animations are in `chr/c2100.anibnd.dcx` in the game's archives and have to be exported (Smithbox File Browser). Rolls are shared per weapon category (the Black Knife shares category 20 with 142 daggers), so either the assassin roll goes on all daggers, or the dodge is built into Blade of Death (sword art 236), which only the Black Knife has. Not decided.
 
 ## Animation versions
@@ -44,9 +44,7 @@ The original author sent two packages, and they differ:
 - The package in this repo: Malenia is in her own set `a80` (`a80.tae`, `a080_*` in `c0000_a6x.anibnd.dcx`), plus `c0000.behbnd.dcx`. No `a2x`. In `regulation.bin` the Hand of Malenia has `residentSpEffectId` 5031400, an unchanged game SpEffect. His export `merging-files/EquipParamWeapon.CSV` has -1 there.
 - `c0000_a00_hi`, `c0000_a00_lo` and `c0000_a1x` are identical in both. In them, 28 animations are the same in the one-handed (`a000`) and two-handed (`a010`) default sets: the idle `000000`, `020xxx` (walk and run) and `027xxx` (rolls).
 
-In game, daggers and other weapon types stand and roll like Malenia with either package. The author says that in his game only the Hand of Malenia does. Not explained yet. Next step: compare those default animations with the game's own files, exported from the game archives.
-
-Backups (outside the repo, on Alec's PC, in `C:\Users\Alec\Tools\_xdae-backups`): the saves folder (`saves-2026-12-21`), each working `regulation.bin` stage, `smithbox-mcp-client.py` (drives Smithbox's MCP server on 127.0.0.1:22730), and the scripts `bump.py` (sets the version and repacks), `zv.py` (decompresses and prints the version), `bndcmp.py` and `names.py` (compare params and search row names). The `.bin` files are encrypted; decrypting uses the regulation AES key and the file's first 16 bytes as the IV.
+What partly fixed it (2026-12-21, tested in game): the three shared animation files (`c0000_a00_hi`, `c0000_a00_lo`, `c0000_a1x`) were removed from the mod, so the game uses its own, and `mod/chr/c0000.anibnd.dcx` was replaced with `extras/c0000.anibnd.dcx`, which only differs in having the unedited `a00.tae` and `a10.tae`. The edited ones are in `merging-files/tae/`. With only the animation files removed, running was too fast (the edited timing data was driving the game's run animations). With both changes, all weapons look and run normally, and the Hand of Malenia keeps Malenia's attacks and Waterfowl Dance. It loses her idle and rolls. Still open: putting those on the Hand only. Its idle and run could go into the `a80` set (which now has only attacks, IDs 30000 and up), with the matching TAE entries; rolls are shared by all weapons and would probably need behavior changes.
 
 ## Open question
-`extras/c0000.anibnd.dcx` differs from `mod/chr/c0000.anibnd.dcx`. Ask the original author whether it's needed.
+Tell the original author what his shared animation edits did (see "Animation versions"), in case his own setup is meant to work differently.
