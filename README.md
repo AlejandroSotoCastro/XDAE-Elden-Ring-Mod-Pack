@@ -5,11 +5,13 @@ Private mod pack for playing Elden Ring with Seamless Coop. Each playstyle is ti
 | Playstyle | Weapon | Status |
 |---|---|---|
 | Malenia | Hand of Malenia | Done (friend's original mod) |
-| Black Knife Assassin | Black Knife dagger | In progress: invisibility built, not yet tested. See [docs/black-knife-plan.md](docs/black-knife-plan.md) |
+| Black Knife Assassin | Black Knife dagger | In progress: invisibility works in game; Blade of Death buffed, not yet tested. See [docs/black-knife-plan.md](docs/black-knife-plan.md) |
 
-**Blocked (2026-12-21): the game currently ignores every param change in this mod.** The committed `mod/regulation.bin` is from game version 1.17.1, and the game (1.17.3) prefers the newer params stored in each save. Upgrading it in Smithbox 3.0 made the save fail to load ("game data is corrupted"). See "Current status" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
+**Param loading fixed (2026-12-21).** `mod/regulation.bin` is now upgraded to game 1.17.3, with row names stripped and its version set to 1.17.3.0035, and the game applies its params. See "After every game update" and "Current status" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
 
-Planned: Merchant Kalé at the Church of Elleh sells both weapons for 1 rune each, with unlimited stock, so every player can pick a playstyle from the start (ShopLineupParam rows `100508` Black Knife and `100509` Hand of Malenia). It isn't in the committed `regulation.bin` yet.
+Merchant Kalé at the Church of Elleh sells both weapons for 1 rune each, one per save, so every player can pick a playstyle from the start (ShopLineupParam rows `100508` Black Knife and `100509` Hand of Malenia). Works in game since 2026-12-21. A merchant hides any item whose price is below the item's sell value, so both weapons' `sellValue` is set to 1 (selling one back gets you 1 rune). Each row also has a stock flag (`150080`, `150090`) and quantity 1, like every weapon merchants sell. Untested whether those two are needed.
+
+Known issue: with this mod, daggers and other weapon types stand, walk and roll like Malenia, not only the Hand of Malenia. The cause isn't found yet. The shared idle and roll animations (`a000`, `a010`) are identical in both packages the original author sent, and removing our behavior file (`c0000.behbnd.dcx`) didn't change it. See "Animation versions" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
 
 ## Layout
 
@@ -63,7 +65,11 @@ Still to do on this PC:
 
 The game saves a copy of its own params in each save file and uses whichever is newer: that copy or the mod's `regulation.bin`. So after a game patch, the mod's params are silently ignored, with no error, until they are upgraded. Signs of it: the Kalé shop items are missing and the weapon effects don't work.
 
-Fix it in Smithbox: open the Param Editor, open **View → Tool Window** (or follow the red "older than the current version" message), choose **Data: Param Upgrader** in the dropdown, click **Check for Conflicts**, then **Apply Upgrade**. It keeps every field we changed and takes the patch's values for the rest. **Warning:** on 2026-12-21 the file Smithbox 3.0 saved after this upgrade (1.17.1.1000 → 1.17.3.0034) made saves fail to load with "game data is corrupted", so it isn't committed. Test that a save loads before committing an upgraded `regulation.bin`.
+Fix it in Smithbox: open the Param Editor, open **View → Tool Window** (or follow the red "older than the current version" message), choose **Data: Param Upgrader** in the dropdown, click **Check for Conflicts**, then **Apply Upgrade**. It keeps every field we changed and takes the patch's values for the rest. Then, before testing:
+
+1. **Strip the row names.** Smithbox writes a name into every row, and a `regulation.bin` much bigger than the game's makes saves fail to load with "game data is corrupted". Tools → Row Names has no strip option, so use the Param Editor's mass edit: `param .*: named && !name ^\[XDAE\]: Name: = ;`. Then save. The file should be about the size of the game's own (about 2.04 MB).
+2. **Set the version above the game's.** On 2026-12-21 the mod's params only took effect with the version one above the game's (1.17.3.0035 against the game's 0034). It isn't confirmed that 0034 would fail. Smithbox can't set the version, but it keeps whatever version is in the file on disk when saving, so this only has to be done once per game update. The script that did it (`bump.py`, with `zv.py`) is in `C:\Users\Alec\Tools\_xdae-backups` on Alec's PC. It must repack exactly as Smithbox does (zstd level 15, window log 16, no content size in the frame, PKCS7 padding before encryption), or the game crashes at startup.
+3. Test that a save loads and a param change shows in game before committing.
 
 ## Rules
 

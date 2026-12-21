@@ -8,9 +8,10 @@ Everything is added to the existing files in `mod/` (see README): `regulation.bi
 
 ## Features, in build order
 1. **Invisibility:** a SpEffect that stays on while the dagger is equipped (the weapon's resident SpEffect in EquipParamWeapon). Use Unseen Form or Assassin's Approach as the reference.
-   - *Built 2026-12-21 but not in the committed file yet. See "Current status".* New SpEffect `1010100` "[XDAE] Black Knife - Unseen (resident)" is a copy of Unseen Form (`1467000`): see-through look (vfx `1467000`, stateInfo 8) and enemies spot you at 40% of the normal sight range. It also has silent footsteps from Assassin's Approach (`hearingSearchEnemyRate` 0). Its duration is -1 and the life-extend flags are off, so it lasts exactly as long as the dagger is equipped. The Black Knife (EquipParamWeapon `1010000`) has `residentSpEffectId` = `1010100`. Fall damage is unchanged.
+   - *Done, works in game (2026-12-21).* New SpEffect `1010100` "[XDAE] Black Knife - Unseen (resident)" is a copy of Unseen Form (`1467000`): see-through look (vfx `1467000`, stateInfo 8) and enemies spot you at 40% of the normal sight range. It also has silent footsteps from Assassin's Approach (`hearingSearchEnemyRate` 0). Its duration is -1 and the life-extend flags are off, so it lasts exactly as long as the dagger is equipped. The Black Knife (EquipParamWeapon `1010000`) has `residentSpEffectId` = `1010100`. Fall damage is unchanged.
 2. **Blade of Death:** the dagger's existing skill. Tune damage, the max-HP reduction and the FP cost.
-3. **Assassin dodges:** move the Black Knife Assassin enemy's dodge and teleport animations onto the player, the same way the Malenia animations were (see `merging-files/` and `mod/chr/_DSAS_PROJECT.json`), and gate them to the dagger. This is the hardest part.
+   - *Built 2026-12-21, not yet tested in game.* FP cost 25 → 20 (SwordArtsParam `1036`). Projectile (Bullet `2580`, AtkParam_Pc `300101900`): flat dark damage 180 → 250. Melee slash (AtkParam_Pc `300101905`): damage correction 140% → 170% on every damage type. Max-HP cut 10% → 15% for 45 s: new SpEffect `1010110` "[XDAE] Black Knife - Blade of Death max HP cut" (a copy of `6865`), set as the bullet's `spEffectId1`. The original `6865` is left alone. All other rows changed here are used only by the Black Knife.
+3. **Assassin dodges:** (a Nexus mod with this moveset, eldenring/mods/4828, was removed by its author, so it can't be used as a reference) move the Black Knife Assassin enemy's dodge and teleport animations onto the player, the same way the Malenia animations were (see `merging-files/` and `mod/chr/_DSAS_PROJECT.json`), and gate them to the dagger. This is the hardest part.
 
 ## First steps on the gaming PC
 1. Back up the game's original `regulation.bin`.
@@ -19,23 +20,33 @@ Everything is added to the existing files in `mod/` (see README): `regulation.bi
 4. Launch once and check that the Malenia playstyle works before changing anything.
 5. Start with feature 1.
 
-## Current status (2026-12-21, paused)
+## Current status (2026-12-21)
 
-**Nothing from this plan is in the committed `mod/regulation.bin` yet.** It's still the friend's original file.
+The mod's params now work in game: the invisibility shows when the Black Knife is equipped, and a test price change on Kalé's Crafting Kit showed up. `mod/regulation.bin` in the working tree has features 1 and 2 and the Kalé rows. It isn't committed yet.
 
-What happened:
-1. Feature 1 and the Kalé shop rows (`100508` Black Knife, `100509` Hand of Malenia, 1 rune each) were added through Smithbox and saved, but didn't appear in game.
-2. Cause: the mod's `regulation.bin` is version 1.17.1 (`11711000`) and the game is 1.17.3 (`11730034`). The game keeps a copy of its params in each save and uses whichever is newer, so it ignores the mod's params. **This also means the friend's Malenia param changes have never been active on game 1.17.3.**
-3. Smithbox's Param Upgrader (Param Editor → View → Tool Window → "Data: Param Upgrader") upgraded the params to 1.17.3 with 0 conflicts and kept all our changes. But loading a save then failed with "game data is corrupted" at the title screen.
-4. Repacking the same params with the game's own compression settings made the game crash at startup, so that's not the fix either. The committed file was restored, and the game works again (with mod params ignored).
+How it was fixed (the README's "After every game update" has the steps):
+1. The mod's file was 1.17.1 and the game is 1.17.3, so the game ignored the mod's params. Smithbox's Param Upgrader upgraded it with 0 conflicts.
+2. The upgraded file made the save fail to load ("game data is corrupted"). The cause was its size: Smithbox writes row names into every param, which made it 2.54 MB against the game's 2.05 MB. Stripping the names with a mass edit brought it to 2.04 MB, and the save loaded.
+3. The params still didn't take effect until the file's version was raised to 1.17.3.0035, one above the game's. It isn't confirmed that 0034 fails, because the test that showed no change at 0034 relied on the Kalé rows, which don't work anyway.
+4. The earlier repack that crashed the game used the wrong zstd settings and zero padding. A repack with Smithbox's exact settings (level 15, window log 16, no content size in the frame, PKCS7 padding) is byte-for-byte identical to Smithbox's file.
 
-What we know about the upgraded file:
-- Its data is clean. Compared with vanilla 1.17.3, only 5 params differ: EquipParamProtector (770000–771100, Malenia armor), EquipParamWeapon (1010000, 9020000), SwordArtsParam (1028), plus our added rows in SpEffectParam (1010100) and ShopLineupParam (100508, 100509). Every param has the vanilla row size.
-- It is 2.54 MB against the game's 2.05 MB, because Smithbox writes row names into every param (+2.66 MB uncompressed) and compresses less (ZSTD level 15 against 21).
+Kalé's shop (fixed 2026-12-21): the two weapon rows didn't show because a merchant hides any item priced below the item's `sellValue` (the Black Knife's was 100 and the Hand of Malenia's 1,000, against a price of 1). Both `sellValue`s are now 1. On the way there the rows also got stock flags (`150080`, `150090`, following Kalé's pattern of row → flag) and quantity 1, like every weapon merchants sell. Untested whether those two changes are needed. Kalé's shop opens rows 100500–100524 (talk script `t800006000`, machine x51).
 
-Best guess, not confirmed: the save's copy of the params has a size limit, and the named file is too big for it. Next step: in Smithbox's Param Editor, **Tools → Row Names**, see whether it can strip the names before saving. Then save, check that the file is no bigger than the game's, and test that a save loads. Only commit once a save loads.
+Still open:
+- Row names were stripped from every param except our `[XDAE]` rows. To get names back for editing, use Tools → Row Names → Import, then strip them again before saving.
+- Test Blade of Death in game.
+- Feature 3: the enemy is character `c2100` (ChrModelParam 2100). Its animations are in `chr/c2100.anibnd.dcx` in the game's archives and have to be exported (Smithbox File Browser). Rolls are shared per weapon category (the Black Knife shares category 20 with 142 daggers), so either the assassin roll goes on all daggers, or the dodge is built into Blade of Death (sword art 236), which only the Black Knife has. Not decided.
 
-Backups (outside the repo, on Alec's PC): `C:\Users\Alec\Tools\_xdae-backups\regulation-1.17.3-smithbox-upgraded-with-blackknife.bin` is Smithbox's upgraded file with all changes. `smithbox-mcp-client.py` in the same folder is the script Claude used to drive Smithbox's MCP server (Smithbox → turn on its MCP server; it listens on 127.0.0.1:22730).
+## Animation versions
+
+The original author sent two packages, and they differ:
+- `ME2.rar` (Downloads on Alec's PC, unpacked to `C:\Users\Alec\Tools\_xdae-compare\ME2`, not in the repo): Malenia's moveset is in the katana set (`a29.tae`, plus `c0000_a2x.anibnd.dcx` with `a029_*` animations). No behavior file, no `a6x`.
+- The package in this repo: Malenia is in her own set `a80` (`a80.tae`, `a080_*` in `c0000_a6x.anibnd.dcx`), plus `c0000.behbnd.dcx`. No `a2x`. In `regulation.bin` the Hand of Malenia has `residentSpEffectId` 5031400, an unchanged game SpEffect. His export `merging-files/EquipParamWeapon.CSV` has -1 there.
+- `c0000_a00_hi`, `c0000_a00_lo` and `c0000_a1x` are identical in both. In them, 28 animations are the same in the one-handed (`a000`) and two-handed (`a010`) default sets: the idle `000000`, `020xxx` (walk and run) and `027xxx` (rolls).
+
+In game, daggers and other weapon types stand and roll like Malenia with either package. The author says that in his game only the Hand of Malenia does. Not explained yet. Next step: compare those default animations with the game's own files, exported from the game archives.
+
+Backups (outside the repo, on Alec's PC, in `C:\Users\Alec\Tools\_xdae-backups`): the saves folder (`saves-2026-12-21`), each working `regulation.bin` stage, `smithbox-mcp-client.py` (drives Smithbox's MCP server on 127.0.0.1:22730), and the scripts `bump.py` (sets the version and repacks), `zv.py` (decompresses and prints the version), `bndcmp.py` and `names.py` (compare params and search row names). The `.bin` files are encrypted; decrypting uses the regulation AES key and the file's first 16 bytes as the IV.
 
 ## Open question
 `extras/c0000.anibnd.dcx` differs from `mod/chr/c0000.anibnd.dcx`. Ask the original author whether it's needed.
