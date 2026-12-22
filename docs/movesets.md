@@ -36,9 +36,9 @@ All four weight classes use the same dodges. The invincibility and recovery of t
 | R1 while sprinting | `003003` | `030200` / `032200` | 0.77 | Same lunge |
 | R2 while sprinting | `003000` | `030210` / `032210` | 0.77 | Lunge, 3.6 m |
 | R1 after a dodge | `003005` | `030300` / `032300` | 0.83 | Spins the dagger in the hand, 3.1 m forward |
-| R1 while crouching | `003008` | `030310` / `032310` | 0.23 | Same grab attack as after a backstep. R1 after a dodge is separate and unchanged. When dual wielding, crouch R1 is still the dodge attack |
-| R1 after a backstep | `003008` | `030400` / `032400` | 0.23 | Low, very fast attack, 1.7 m forward. **If it hits a human-sized enemy, it starts the grab below** |
-| The grab (starts when the attack above hits) | `004100` | `031760` | 1.40 | **The assassin's real grab:** leaps in, swings around the enemy, kneels beside them with a hand on their back, raises the dagger, stabs down and rips it out at 2.2 s |
+| R1 while crouching | `003008` | `030310` / `032310` | 0.23 | Low, very fast attack, 1.7 m forward. **If it hits a human-sized enemy, it starts the grab below.** R1 after a dodge is separate and unchanged. When dual wielding, crouch R1 is still the dodge attack |
+| R1 after a backstep | `003008` | `030400` / `032400` | 0.23 | Same lunge as the crouch R1, but no grab. Two-handed it fires the flying red slash |
+| The grab (starts when the crouch R1 hits) | `004100` | `031760` | 1.40 | **The assassin's real grab:** leaps in, swings around the enemy, kneels beside them with a hand on their back, raises the dagger, stabs down and rips it out at 2.2 s |
 | R2 after blocking a hit (guard counter) | `003014` | `030700` / `032700` | 0.90 and 1.00 | Two quick hits, 4.5 m forward |
 | R2, 1st, tapped | `003006` from 0.75 s | `030505` / `032505` | 0.50 | Lunge, one swing |
 | R2, 2nd, tapped | `003014` from 0.60 s | `030515` / `032515` | 0.50 and 0.60 | Two quick hits, 3.9 m forward |
@@ -59,6 +59,7 @@ Matched frame by frame against two videos of the enemy doing it. The assassin's 
 
 - It works like the enemy's: an ordinary hit starts it, no backstab needed, from any side. The hit has a throw ID of its own (AtkParam `115148` / `115348`, `throwTypeId` 41), used only by the Black Knife's animation set.
 - ThrowParam rows `10cccc41` (cccc = enemy ID) cover the 70 enemy types that have the game's "stabbed while lying on the ground" reaction (`11050`), such as soldiers and knights. Everything else, including players, most bosses and other assassins, just takes the hit.
+- The grab is on crouch R1 only. It was first on R1 after a backstep, which went back to its normal hit and red slash.
 - The first version (0041) did not grab in game: two-handed, only the red slash was seen. Since 0042 the hit is built from the game's own player grab (Lifesteal Fist, AtkParam `300000025`): light knockback, two body-sized hit spheres next to the blade, a 6 m throw range, and no red slash on this attack. Not confirmed in game yet.
 - Crouch R1: the game gives daggers no crouch attack of their own; its script swaps in the attack after a dodge. `mod/action/script/c0000.hks` is the game's own script with that one check changed (`IsUseStealthAttack`), so moveset 81, used only by the Black Knife, uses the separate crouch slot. After a game update, make this file again from the new game script with `tools/anim-sets/crouchpatch.py`.
 - Difference from the real one: the victim in the videos is bent over on hands and knees. Only players have that reaction, so enemies are thrown flat on the ground instead, and she crouches lower.
@@ -72,7 +73,7 @@ All from the game's own files. The exact times are in `tools/anim-sets/blackknif
 | What | Where | Source |
 |---|---|---|
 | Red glow on the dagger, red swing and hit | Every attack in the table above, finishers included. Not on jump attacks, which use the shared dagger animations | Blade of Death's effects `450274`, `450273`, `450270` |
-| Flying red slash | Two-handed only: 4th R1, R2 while sprinting, held R2 (both), 2nd tapped R2, guard counter (two slashes) | Blade of Death's projectile (behavior `3900`, Bullet `2580`), free of FP cost |
+| Flying red slash | Two-handed only: 4th R1, R2 while sprinting, R1 after a backstep, held R2 (both), 2nd tapped R2, guard counter (two slashes) | Blade of Death's projectile (behavior `3900`, Bullet `2580`), free of FP cost |
 | Assassin's effect on the dagger | 1st tapped R2 | `621000` from `003006` |
 | Assassin's effect at the feet | 2nd tapped R2, guard counter, left and right dodges | `621000` from `003014`, `006002`, `006003` |
 | Assassin's leap effects: dagger, blade trail, landing | Held R2 | `621030`, `621020`, `621031` from `003025` |

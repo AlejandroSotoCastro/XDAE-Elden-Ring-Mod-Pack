@@ -9,9 +9,10 @@
 3003 | full      | 1.13-1.33 | 1.40 | 30050 32050 30200 32200
 3000 | full      | 1.13-1.23 | 1.40 | 30210 32210
 3005 | full      | 1.23-1.37 | 1.53 | 30300 32300
-# the assassin's grab: when it hits, it starts the throw below. The last column is a hit behavior of its own (BehaviorParam 100101148 / 100101348), so no other weapon grabs
-3008 | full      | 0.33-0.60 | 0.83 | 30400 30310 | 148
-3008 | full      | 0.33-0.60 | 0.83 | 32400 32310 | 348
+3008 | full      | 0.33-0.60 | 0.83 | 30400 32400
+# the same attack while crouching starts the grab below when it hits. The last column is a hit behavior of its own (BehaviorParam 100101148 / 100101348), so nothing else grabs
+3008 | full      | 0.33-0.60 | 0.83 | 30310 | 148
+3008 | full      | 0.33-0.60 | 0.83 | 32310 | 348
 3014 | full      | 1.33-1.43 1.43-1.50 | 3.00 | 30700 32700
 # heavy attacks: the dagger's own heavies hit two or three times and split their damage, so single swings are written as two windows back to back
 3025 | sub@0.80  | - | - | 30501 32501
