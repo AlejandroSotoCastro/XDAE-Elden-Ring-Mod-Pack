@@ -23,6 +23,7 @@ class P {
       string want = "a" + s.ToString("D3") + "_" + cm.m_animId.ToString("D6");
       if (clips.Any(c => c.m_animationName == want)) continue;
       var tmpl = (s >= 20 ? clips.FirstOrDefault(c => c.m_animationName == "a020_" + cm.m_animId.ToString("D6")) : s >= 10 ? clips.FirstOrDefault(c => c.m_animationName == "a010_" + cm.m_animId.ToString("D6")) : null) ?? clips.FirstOrDefault(c => s < 20 && c.m_animationName == "a000_" + cm.m_animId.ToString("D6"));
+      if (tmpl == null && s >= 20 && (cm.m_animId == 30310 || cm.m_animId == 32310)) tmpl = clips.First(); // crouch attacks: daggers have no clip of their own to copy
       if (tmpl == null) continue;
       var n = (hkbClipGenerator)MC.Invoke(tmpl, null);
       n.m_animationName = want; n.m_name = want + "_XDAE";

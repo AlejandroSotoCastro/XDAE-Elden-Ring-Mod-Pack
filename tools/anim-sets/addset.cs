@@ -5,7 +5,7 @@ using System; using System.Linq; using SoulsFormats; using System.IO; using Syst
 // args: anibndIn a6xIn hkxFolder(aSSS_NNNNNN.hkx) anibndOut a6xOut set=tae[,tae...] ...   e.g. 5=a00 18=a10,a00
 class P {
  // over-weight rolls use the heavy roll's events, as on the Hand of Malenia
- static Dictionary<long,long> Alias = new Dictionary<long,long>{{27130,27120},{27131,27121},{27132,27122},{27133,27123}};
+ static Dictionary<long,long> Alias = new Dictionary<long,long>{ {30310,30400}, {32310,32400},{27130,27120},{27131,27121},{27132,27122},{27133,27123}};
  static float Rnd(float t) { return (float)Math.Round(t * 30) / 30f; }
  static System.Reflection.MethodInfo MC = typeof(object).GetMethod("MemberwiseClone", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
  static List<TAE.Event> Hits(TAE.Animation x) { return x.Events.Where(e => e.Type == 1).OrderBy(e => e.StartTime).ToList(); }
@@ -37,12 +37,18 @@ class P {
    foreach (var id in hkx.Keys.OrderBy(x => x)) { long want = Alias.ContainsKey(id) ? Alias[id] : id; TAE.Animation x = null;
     foreach (var t in taes) { x = TAE.Read(ani.Files.First(f => f.Name.EndsWith("\\" + t + ".tae")).Bytes).Animations.FirstOrDefault(q => q.ID == want); if (x != null) { used[t] = (used.ContainsKey(t) ? used[t] : 0) + 1; break; } }
     // finishers keep the game's own events, from the set all weapons share for them
-    if (timing != null && timing[id][1] == "keep") { x = TAE.Read(ani.Files.First(f => f.Name.EndsWith("\\a23.tae")).Bytes).Animations.First(q => q.ID == want); Console.WriteLine("  " + id + " events unchanged, clip end " + timing[id][3]); }
+    if (timing != null && timing[id][1].StartsWith("keep")) { // "keep old new [old new ...] [src=animation] [judge=n]": the stab (damage, blood, sounds) and the dagger coming out move to their new times
+     var kw = timing[id][1].Split(' ').Skip(1).ToArray(); var opt = kw.Where(q => q.Contains("=")).Select(q => q.Split('=')).ToDictionary(q => q[0], q => q[1]); var mv = kw.Where(q => !q.Contains("=")).Select(q => float.Parse(q, ic)).ToArray(); long src = opt.ContainsKey("src") ? long.Parse(opt["src"]) : want; int moved = 0;
+     x = TAE.Read(ani.Files.First(f => f.Name.EndsWith("\\a23.tae")).Bytes).Animations.First(q => q.ID == src); var was = x.Events.ToDictionary(e => e, e => e.StartTime);
+     for (int k = 0; k < mv.Length; k += 2) foreach (var e in x.Events) if (e.Type != 0 && e.EndTime - e.StartTime < 0.5f && was[e] > mv[k] - 0.31f && was[e] < mv[k] + 0.06f) { e.StartTime = Rnd(e.StartTime + mv[k+1] - mv[k]); e.EndTime = Rnd(e.EndTime + mv[k+1] - mv[k]); moved++; }
+     if (opt.ContainsKey("judge")) foreach (var e in x.Events.Where(e => e.Type == 304)) { var y = e.GetParameterBytes(false); BitConverter.GetBytes(int.Parse(opt["judge"])).CopyTo(y, 4); e.SetParameterBytes(false, y, false); }
+     x.Events = x.Events.OrderBy(e => e.StartTime).ToList(); Console.WriteLine("  " + id + " finisher: " + moved + " stab events moved, damage at " + x.Events.First(e => e.Type == 304).StartTime.ToString("0.00") + ", clip end " + timing[id][3]); }
     else if (timing != null) { var tm = timing[id]; var hits = tm[1] == "-" ? new float[0][] : tm[1].Split(' ').Select(hw => hw.Split('-').Select(q => float.Parse(q, ic)).ToArray()).ToArray();
      // prefer the source set whose own attack has the same number of hits
      foreach (var t in taes) { var y = TAE.Read(ani.Files.First(f => f.Name.EndsWith("\\" + t + ".tae")).Bytes).Animations.FirstOrDefault(q => q.ID == want); if (y != null && Hits(y).Count == hits.Length) { x = y; break; } }
      Bend(x, hits, tm[2] == "-" ? 0 : float.Parse(tm[2], ic), float.Parse(tm[3], ic));
      Console.WriteLine("  " + id + " hits " + string.Join(" ", Hits(x).Select(e => BitConverter.ToInt32(e.GetParameterBytes(false), 8) + "@" + e.StartTime.ToString("0.00") + "-" + e.EndTime.ToString("0.00")).ToArray()) + " (clip " + tm[1] + "), next attack " + string.Join(",", x.Events.Where(e => Jt(e) == 4).Select(e => e.StartTime.ToString("0.00")).ToArray()) + ", move " + string.Join(",", x.Events.Where(e => Jt(e) == 11).Select(e => e.StartTime.ToString("0.00")).ToArray()) + ", clip end " + tm[3]); }
+    if (timing != null && timing[id].Length > 4) foreach (var e in x.Events.Where(e => e.Type == 1)) { var y = e.GetParameterBytes(false); BitConverter.GetBytes(int.Parse(timing[id][4])).CopyTo(y, 8); e.SetParameterBytes(false, y, false); Console.WriteLine("  " + id + " hit now uses behavior " + timing[id][4]); }
     if (x == null) throw new Exception("no TAE entry for " + id); var h = x.MiniHeader as TAE.Animation.AnimMiniHeader.Standard; if (h == null) throw new Exception("needs Standard header " + id);
     h.ImportsHKX = false; if (h.ImportHKXSourceAnimID >= 0) h.ImportHKXSourceAnimID = set * 1000000 + (int)id; x.ID = id; list.Add(x);
     if (land.ContainsKey(id)) { float k = land[id] / x.Events.First(e => Jt(e) == 11).StartTime; foreach (var e in x.Events) { e.StartTime *= k; e.EndTime *= k; }

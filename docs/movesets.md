@@ -36,20 +36,49 @@ All four weight classes use the same dodges. The invincibility and recovery of t
 | R1 while sprinting | `003003` | `030200` / `032200` | 0.77 | Same lunge |
 | R2 while sprinting | `003000` | `030210` / `032210` | 0.77 | Lunge, 3.6 m |
 | R1 after a dodge | `003005` | `030300` / `032300` | 0.83 | Spins the dagger in the hand, 3.1 m forward |
-| R1 after a backstep | `003008` | `030400` / `032400` | 0.23 | Low, very fast attack, 1.7 m forward. On the enemy this is a grab; here it is a normal hit |
+| R1 while crouching | `003008` | `030310` / `032310` | 0.23 | Same grab attack as after a backstep. R1 after a dodge is separate and unchanged. When dual wielding, crouch R1 is still the dodge attack |
+| R1 after a backstep | `003008` | `030400` / `032400` | 0.23 | Low, very fast attack, 1.7 m forward. **If it hits a human-sized enemy, it starts the grab below** |
+| The grab (starts when the attack above hits) | `004100` | `031760` | 1.40 | **The assassin's real grab:** leaps in, swings around the enemy, kneels beside them with a hand on their back, raises the dagger, stabs down and rips it out at 2.2 s |
 | R2 after blocking a hit (guard counter) | `003014` | `030700` / `032700` | 0.90 and 1.00 | Two quick hits, 4.5 m forward |
 | R2, 1st, tapped | `003006` from 0.75 s | `030505` / `032505` | 0.50 | Lunge, one swing |
 | R2, 2nd, tapped | `003014` from 0.60 s | `030515` / `032515` | 0.50 and 0.60 | Two quick hits, 3.9 m forward |
 | R2 held, 1st or 2nd | `003025` | `030500`, `030510` / `032500`, `032510` (`030501` / `032501` wind-up) | 1.83, 2.03, 2.23 | **The pounce:** crouches, leaps over 2 m up and crashes down 4.8 m ahead with three hits. Hold for about 0.6 s, the game's normal charge time |
-| Backstab | `004100` from 0.57 s | `031700` | 0.83 | **The grab finisher:** raises the dagger, stabs down, holds, rips it out at 3.33 s |
-| Riposte (after a parry or stance break) | `004100` from 0.80 s | `031710` | 0.50 | Same finisher, faster; rips the dagger out at 2.10 s |
+| Backstab | `004100` | `031700` | 2.00 | **The grab finisher:** grabs the shoulder with the left hand, swings around the enemy, stabs down as they drop to their knees, rips the dagger out at 3.3 s |
+| Riposte (after a parry or stance break) | `004100` | `031710` | 1.43 | Same finisher, faster; the enemy is still standing. Dagger out at 2.1 s |
 | Skill (L2) | game's own | - | - | Blade of Death, unchanged animation |
 
 Damage of each attack is the dagger's own for that slot; attacks with extra hits repeat the slot's damage. Wind-ups play 1.5x faster than the enemy's, and recovery after the last hit is capped at 1 s before the next attack.
 
 Not replaced: jump attacks, off-hand and paired attacks, horseback attacks, blocking, and critical hits on large enemies (`031720`-`031760`).
 
-The finisher `004100` is what the assassin plays when its grab connects (ThrowParam `34210000`). The enemy's side of it only exists for players, so here enemies play their normal backstab or riposte reaction, and the stab and pull-out are timed to match it. Its opening spin is left out, because it would swing the enemy around. Damage and critical-hit rules are the game's own.
+The finisher `004100` is what the assassin plays when its grab connects (ThrowParam `34210000`). The enemy's side of it only exists for players, so here enemies play their normal backstab or riposte reaction, and the move is timed to it. The game pins the enemy to a point in front of the player's position, so that position stays still while the body circles, then catches up once the enemy is let go. The circle is wider than the enemy's own and both arms are bent to reach the shoulder, so the bodies don't overlap (measured against a Godrick soldier, `c3000`). Damage is the game's own, but lands with the later stab.
+
+### The grab (2026-12-22, not tested in game yet)
+
+Matched frame by frame against two videos of the enemy doing it. The assassin's motion, path and timing are her own; only the hands and the crouch are adjusted to reach the enemy.
+
+- It works like the enemy's: an ordinary hit starts it, no backstab needed, from any side. The hit has a throw ID of its own (AtkParam `115148` / `115348`, `throwTypeId` 41), used only by the Black Knife's animation set.
+- ThrowParam rows `10cccc41` (cccc = enemy ID) cover the 70 enemy types that have the game's "stabbed while lying on the ground" reaction (`11050`), such as soldiers and knights. Everything else, including players, most bosses and other assassins, just takes the hit.
+- The first version (0041) did not grab in game: two-handed, only the red slash was seen. Since 0042 the hit is built from the game's own player grab (Lifesteal Fist, AtkParam `300000025`): light knockback, two body-sized hit spheres next to the blade, a 6 m throw range, and no red slash on this attack. Not confirmed in game yet.
+- Crouch R1: the game gives daggers no crouch attack of their own; its script swaps in the attack after a dodge. `mod/action/script/c0000.hks` is the game's own script with that one check changed (`IsUseStealthAttack`), so moveset 81, used only by the Black Knife, uses the separate crouch slot. After a game update, make this file again from the new game script with `tools/anim-sets/crouchpatch.py`.
+- Difference from the real one: the victim in the videos is bent over on hands and knees. Only players have that reaction, so enemies are thrown flat on the ground instead, and she crouches lower.
+- Damage is the game's own for stabbing a downed enemy (behavior `530`), on top of the first hit.
+- The slot `031760` is also the game's critical on one enemy (`c4460`), so a critical on that one with the Black Knife shows this animation.
+
+### Red effects, debuff and reach (2026-12-22, not tested in game yet)
+
+All from the game's own files. The exact times are in `tools/anim-sets/blackknife-effects.txt`.
+
+| What | Where | Source |
+|---|---|---|
+| Red glow on the dagger, red swing and hit | Every attack in the table above, finishers included. Not on jump attacks, which use the shared dagger animations | Blade of Death's effects `450274`, `450273`, `450270` |
+| Flying red slash | Two-handed only: 4th R1, R2 while sprinting, held R2 (both), 2nd tapped R2, guard counter (two slashes) | Blade of Death's projectile (behavior `3900`, Bullet `2580`), free of FP cost |
+| Assassin's effect on the dagger | 1st tapped R2 | `621000` from `003006` |
+| Assassin's effect at the feet | 2nd tapped R2, guard counter, left and right dodges | `621000` from `003014`, `006002`, `006003` |
+| Assassin's leap effects: dagger, blade trail, landing | Held R2 | `621030`, `621020`, `621031` from `003025` |
+| Assassin's blood effects at the stab and when the dagger comes out | The grab | `220701`, `220706`, `220711` from `004100` |
+| Destined Death on every hit | Any hit with the Black Knife | SpEffects `6850` (drains health for 2 s), `6860` (max HP -10% for 15 s), `6865` (max HP -10% for 45 s), in the weapon's `spEffectBehaviorId0`-`2` |
+| Long reach | Every attack | The tip of the hitbox (dummy 100 in `mod/parts/wp_a_0101*.partsbnd.dcx`) is moved from 0.48 m to 3.23 m from the grip. The dagger looks the same size |
 
 ## Hand of Malenia (Malenia, `c2120`)
 

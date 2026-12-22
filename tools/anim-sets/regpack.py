@@ -13,7 +13,8 @@ A = unz(o); B = unz(nw)
 print('len', len(A), len(B))
 diff = [i for i in range(min(len(A),len(B))) if A[i]!=B[i]]
 print('diff bytes', len(diff), 'first', diff[:4], 'last', diff[-4:])
-assert len(A)==len(B) and len(diff) <= 20
+rows = len(sys.argv) > 6 and sys.argv[6] == 'rows'  # rows were added, so the size changes; check the rows with grabparams.cs instead
+assert rows or (len(A)==len(B) and len(diff) <= 20)
 assert B[0x18:0x20] == oldv.encode(); B[0x18:0x20] = newv.encode()
 level = o[0x30]; bound = z.ZSTD_compressBound(ctypes.c_size_t(len(B))); dst = ctypes.create_string_buffer(bound)
 cc = ctypes.c_void_p(z.ZSTD_createCCtx())

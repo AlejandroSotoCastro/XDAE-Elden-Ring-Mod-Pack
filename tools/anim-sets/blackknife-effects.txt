@@ -1,0 +1,36 @@
+# Red (Destined Death) effects on the Black Knife's animations, all from the game's own files. Read by addfx.cs.
+# sets | player animations | effect | time (s) | point it is attached to
+# effect "glow" = the three Blade of Death effects, placed around the hits (450274 on the dagger, 450273 on the swing, 450270 on the hit); time = "hits", or start-hit-end by hand
+# effect "slash" = Blade of Death's flying red slash (behavior 3900, Bullet 2580), fired at the listed times or at the first hit
+# a number = one of the assassin's own effects at the same moment as in c2100; "trail" = her blade trail 621020
+# points: 5 / 6 right / left foot, 10300 dagger, 230 the ground in front
+81 | 30000 30010 30020 30030 30040 30050 30200 30210 30300 30400 30310 30505 30515 30700 | glow | hits
+81 | 32000 32010 32020 32030 32040 32050 32200 32210 32300 32400 32310 32505 32515 32700 | glow | hits
+81 | 30500 30510 32500 32510 | glow | 0.10-1.83-2.43
+81 | 31700 | glow | 1.32-1.98-3.30
+81 | 31710 | glow | 0.90-1.42-2.08
+# flying slashes, two-handed only
+81 | 32030 32210 32500 32510 32515 | slash | hits
+81 | 32700 | slash | 0.90 1.00
+# the assassin's own
+81 | 30505 32505 | 621000 | 0.43-0.57 | 10300
+81 | 30515 32515 | 621000 | 0.00-0.10 | 5
+81 | 30515 32515 | 621000 | 0.00-0.10 | 6
+81 | 30700 32700 | 621000 | 0.43-0.53 | 5
+81 | 30700 32700 | 621000 | 0.37-0.47 | 6
+81 | 30500 30510 32500 32510 | 621030 | 0.20-2.43 | 10300
+81 | 30500 30510 32500 32510 | 621031 | 1.83-2.43 | 230
+81 | 30500 30510 32500 32510 | trail | 1.63-1.83
+5 18 | 27102 27112 27122 27132 | 621000 | 0.30-0.40 | 5
+5 18 | 27102 27112 27122 27132 | 621000 | 0.30-0.47 | 6
+5 18 | 27102 27112 27122 27132 | 621000 | 1.33-1.83 | 5
+5 18 | 27102 27112 27122 27132 | 621000 | 1.40-1.67 | 6
+5 18 | 27103 27113 27123 27133 | 621000 | 0.30-0.47 | 5
+5 18 | 27103 27113 27123 27133 | 621000 | 0.30-0.40 | 6
+5 18 | 27103 27113 27123 27133 | 621000 | 1.33-1.67 | 5
+5 18 | 27103 27113 27123 27133 | 621000 | 1.40-1.93 | 6
+# the grab: glow on the raised dagger, then the assassin's own effects from 004100 at the stab and when the dagger comes out
+81 | 31760 | glow | 0.80-1.40-2.24
+81 | 31760 | 220701 | 1.43-1.80 | 10300
+81 | 31760 | 220706 | 2.20-2.60 | 10300
+81 | 31760 | 220711 | 2.20-2.87 | 10300
