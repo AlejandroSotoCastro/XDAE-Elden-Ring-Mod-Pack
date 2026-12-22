@@ -1,0 +1,21 @@
+# source c2100 animation | part | hit windows in the source (s) | when the source lets the next move start (s) | player animations it replaces
+# part: full = whole clip, wind-up played 1.5x faster. For charged attacks, "at" is where the wind-up is held:
+#   hold@T = wind-up until T, then the charged strike; sub@T = only the wind-up; end@T = strike from T (button released early)
+3002 | full      | 0.60-0.67 | 0.90 | 30000 32000
+3015 | full      | 0.43-0.60 | 0.77 | 30010 32010
+3016 | full      | 0.63-0.70 | 0.83 | 30020 32020
+3018 | full      | 0.73-0.80 | 0.97 | 30030 32030
+3001 | full      | 0.83-0.93 1.53-1.63 | 1.83 | 30040 32040
+3003 | full      | 1.13-1.33 | 1.40 | 30050 32050 30200 32200
+3000 | full      | 1.13-1.23 | 1.40 | 30210 32210
+3005 | full      | 1.23-1.37 | 1.53 | 30300 32300
+3008 | full      | 0.33-0.60 | 0.83 | 30400 32400
+3014 | full      | 1.33-1.43 1.43-1.50 | 3.00 | 30700 32700
+# heavy attacks: the dagger's own heavies hit two or three times and split their damage, so single swings are written as two windows back to back
+3025 | sub@0.80  | - | - | 30501 32501
+3006 | end@0.75  | 1.47-1.53 1.53-1.60 | 2.33 | 30505 32505
+3025 | hold@0.80 | 2.33-2.53 2.53-2.73 2.73-2.93 | 4.97 | 30500 32500 30510 32510
+3014 | end@0.60  | 1.33-1.43 1.43-1.50 | 3.00 | 30515 32515
+# finishers: source time:new time (start, stab, held from, held until, dagger out, end) | victim distance. Stab and pull-out sit where the game's own critical has them
+4100 | crit | 0.57:0 1.40:0.83 1.55:0.98 2.15:3.18 2.30:3.33 4.90:5.37 | 0.7337 | 31700
+4100 | crit | 0.80:0 1.40:0.50 1.55:0.65 2.15:1.95 2.30:2.10 4.90:3.93 | 0.685 | 31710

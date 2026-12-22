@@ -5,9 +5,9 @@ Private mod pack for playing Elden Ring with Seamless Coop. Each playstyle is ti
 | Playstyle | Weapon | Status |
 |---|---|---|
 | Malenia | Hand of Malenia | Done: Malenia's attacks, idle, walk, run, sprint and rolls, on the Hand of Malenia only (based on the original author's mod, reworked 2026-12-21) |
-| Black Knife Assassin | Black Knife dagger | In progress: invisibility works in game; Blade of Death buffed and its max-HP cut works in game. See [docs/black-knife-plan.md](docs/black-knife-plan.md) |
+| Black Knife Assassin | Black Knife dagger | Invisibility, Blade of Death and the crouched stance work in game. The assassin's walk, run, dodges and attacks are built but not tested in game yet. Moves: [docs/movesets.md](docs/movesets.md). Details: [docs/black-knife-plan.md](docs/black-knife-plan.md) |
 
-**Param loading fixed (2026-12-21).** `mod/regulation.bin` is now upgraded to game 1.17.3, with row names stripped and its version set to 1.17.3.0035 (now 0036 after the Hand of Malenia change), and the game applies its params. See "After every game update" and "Current status" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
+**Param loading fixed (2026-12-21).** `mod/regulation.bin` is now upgraded to game 1.17.3, with row names stripped and its version set to 1.17.3.0035 (now 0039 after the Hand of Malenia and Black Knife changes), and the game applies its params. See "After every game update" and "Current status" in [docs/black-knife-plan.md](docs/black-knife-plan.md).
 
 Merchant Kalé at the Church of Elleh sells both weapons for 1 rune each, one per save, so every player can pick a playstyle from the start (ShopLineupParam rows `100508` Black Knife and `100509` Hand of Malenia). Works in game since 2026-12-21. A merchant hides any item whose price is below the item's sell value, so both weapons' `sellValue` is set to 1 (selling one back gets you 1 rune). Each row also has a stock flag (`150080`, `150090`) and quantity 1, like every weapon merchants sell. Untested whether those two are needed.
 
@@ -39,6 +39,7 @@ If the save says "game data is corrupted" or the game crashes at start, put your
 
 ## Layout
 
+- `docs/movesets.md`: which button plays which animation, for both weapons
 - `mod/`: the files Mod Engine 2 loads into the game.
   - `regulation.bin`: params, edited in Smithbox 3. Each PC creates its own Smithbox project on `mod/`; Smithbox keeps it in `mod/.smithbox/`, which isn't committed. `mod/project.json` is the original author's project from an older Smithbox and isn't used.
   - `chr/c0000*.anibnd.dcx`, `c0000.behbnd.dcx`: player animations and behavior, edited in DS Anim Studio 5 and with the scripts in `tools/anim-sets/` (the Hand of Malenia's sets and behavior clips). Its project files (`_DSAS_PROJECT.json`, `_DSAS_WORKSPACE.json`, `*.dsaproj`) hold each PC's own paths and aren't committed.

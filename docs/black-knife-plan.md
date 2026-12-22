@@ -12,6 +12,7 @@ Everything is added to the existing files in `mod/` (see README): `regulation.bi
 2. **Blade of Death:** the dagger's existing skill. Tune damage, the max-HP reduction and the FP cost.
    - *Built 2026-12-21. Tested in game the same day: the max-HP cut works (Alec saw about 10% taken off the top; the change aims at 15%, not yet measured exactly).* FP cost 25 → 20 (SwordArtsParam `1036`). Projectile (Bullet `2580`, AtkParam_Pc `300101900`): flat dark damage 180 → 250. Melee slash (AtkParam_Pc `300101905`): damage correction 140% → 170% on every damage type. Max-HP cut 10% → 15% for 45 s: new SpEffect `1010110` "[XDAE] Black Knife - Blade of Death max HP cut" (a copy of `6865`), set as the bullet's `spEffectId1`. The original `6865` is left alone. All other rows changed here are used only by the Black Knife.
 3. **Assassin dodges:** (a Nexus mod with this moveset, eldenring/mods/4828, was removed by its author, so it can't be used as a reference) move the Black Knife Assassin enemy's dodge and teleport animations onto the player, the same way the Malenia animations were (see `merging-files/` and `mod/chr/_DSAS_PROJECT.json`), and gate them to the dagger. This is the hardest part.
+   - *Built 2026-12-22 on the Black Knife only. The crouched idle is tested in game; walk, run, dodges and attacks are not yet. Full move list in [movesets.md](movesets.md).* Movement uses the weapon's own base sets `a05`/`a18` (same method as the Hand's `a04`/`a17`). Attacks use a new attack set `a81`: EquipParamWeapon `spAtkcategory` 103 → 81, because 103 is shared with other weapons (`1150000`, `1160000`, `1510000` and their variants). Anything missing from `a81` falls back to the dagger set `a20`. Hit and recovery times come from the enemy's own TAE. Nothing is toned down for balance (Alec's call).
 
 ## First steps on the gaming PC
 1. Back up the game's original `regulation.bin`.
@@ -35,7 +36,7 @@ Kalé's shop (fixed 2026-12-21): the two weapon rows didn't show because a merch
 Still open:
 - Row names were stripped from every param except our `[XDAE]` rows. To get names back for editing, use Tools → Row Names → Import, then strip them again before saving.
 - Check whether the Blade of Death max-HP cut is 15% (as set) or still 10%.
-- Feature 3: the enemy is character `c2100` (ChrModelParam 2100). Its animations are in `chr/c2100.anibnd.dcx` in the game's archives and have to be exported (Smithbox File Browser). Rolls are shared per weapon category (the Black Knife shares category 20 with 142 daggers), so either the assassin roll goes on all daggers, or the dodge is built into Blade of Death (sword art 236), which only the Black Knife has. Not decided.
+- Feature 3: the enemy is character `c2100` (ChrModelParam 2100). Its animations are in `chr/c2100.anibnd.dcx` in the game's archives and have to be exported (Smithbox File Browser). Rolls are shared per weapon category (the Black Knife shares category 20 with 142 daggers), but the behavior file can give one weapon its own rolls (solved 2026-12-22, see feature 3).
 
 ## Animation versions
 
